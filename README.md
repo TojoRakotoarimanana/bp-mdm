@@ -4,21 +4,9 @@
 
 A script to bypass Mobile Device Management (MDM) enrollment during macOS setup.
 
-## 🚨 Update: February 3, 2026
+## 🚨 Update: December 08, 2026
 
 **Version 2 Now Available!** Due to the high number of requests and repreated issues reported, I've released a new version of the script with significant improvements:
-
-### What's New in v2:
-
-- **Automatic Volume Detection** - No longer requires specific volume names like "Macintosh HD"
-- **Comprehensive Error Handling** - Clear error messages and validation at every step
-- **Input Validation** - Validates usernames and passwords to prevent common mistakes
-- **UID Conflict Detection** - Automatically finds available UIDs to avoid conflicts
-- **Better User Experience** - Color-coded output, progress indicators, and helpful feedback
-
-The instructions below use **v2 by default** (recommended). If you experience issues, you can still use the original version by replacing `bypass-mdm-v2.sh` with `bypass-mdm.sh` in the commands.
-
----
 
 ## ✨ Features
 
