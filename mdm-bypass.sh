@@ -110,35 +110,38 @@ find_available_uid() {
 	return 1
 }
 
-# Function to detect system volumes with multiple fallback strategies
+# Advanced volume detection for Big Sur → Golden Gate
 detect_volumes() {
 	local system_vol=""
 	local data_vol=""
 
-	info "Detecting system volumes..." >&2
+	info "Detecting system volumes..."
 
-	# Strategy 1: Look for common macOS APFS volume patterns
-	# List all volumes and look for system volume (ends with or contains common names)
-	for vol in /Volumes/*; do
-		if [ -d "$vol" ]; then
-			vol_name=$(basename "$vol")
-
-			# Check if this looks like a system volume (not Data, not recovery)
-			if [[ ! "$vol_name" =~ "Data"$ ]] && [[ ! "$vol_name" =~ "Recovery" ]] && [ -d "$vol/System" ]; then
-				system_vol="$vol_name"
-				info "Found system volume: $system_vol" >&2
-				break
-			fi
+	# Strategy 1: Use diskutil for most accurate detection
+	if command -v diskutil &>/dev/null; then
+		# Try to find APFS system volume
+		system_vol=$(diskutil list | grep -i "apfs.*system" | awk '{print $(NF)}' | head -1)
+		if [ -z "$system_vol" ]; then
+			# Try to find any APFS volume with /System
+			for vol in /Volumes/*; do
+				if [ -d "$vol/System" ] && [ -d "$vol/Library" ]; then
+					system_vol=$(basename "$vol")
+					break
+				fi
+			done
 		fi
-	done
+	fi
 
-	# Strategy 2: If no system volume found, try looking for any volume with /System directory
+	# Strategy 2: Check /Volumes for mounted volumes
 	if [ -z "$system_vol" ]; then
 		for vol in /Volumes/*; do
-			if [ -d "$vol/System" ]; then
-				system_vol=$(basename "$vol")
-				warn "Using volume with /System directory: $system_vol" >&2
-				break
+			if [ -d "$vol" ]; then
+				vol_name=$(basename "$vol")
+				# Skip obvious non-system volumes
+				if [[ ! "$vol_name" =~ "Data"$ ]] && [[ ! "$vol_name" =~ "Recovery" ]] && [ -d "$vol/System" ]; then
+					system_vol="$vol_name"
+					break
+				fi
 			fi
 		done
 	fi
@@ -146,16 +149,15 @@ detect_volumes() {
 	# Strategy 3: Check for Data volume
 	if [ -d "/Volumes/Data" ]; then
 		data_vol="Data"
-		info "Found data volume: $data_vol" >&2
+		info "Found data volume: $data_vol"
 	elif [ -n "$system_vol" ] && [ -d "/Volumes/$system_vol - Data" ]; then
 		data_vol="$system_vol - Data"
-		info "Found data volume: $data_vol" >&2
+		info "Found data volume: $data_vol"
 	else
 		# Look for any volume ending with "Data"
 		for vol in /Volumes/*Data; do
 			if [ -d "$vol" ]; then
 				data_vol=$(basename "$vol")
-				warn "Found data volume: $data_vol" >&2
 				break
 			fi
 		done
@@ -163,11 +165,20 @@ detect_volumes() {
 
 	# Validate findings
 	if [ -z "$system_vol" ]; then
-		error_exit "Could not detect system volume. Please ensure you're running this in Recovery mode with a macOS installation present."
+		error_exit "Could not detect system volume. Ensure you're in Recovery mode with macOS installed."
 	fi
 
 	if [ -z "$data_vol" ]; then
-		error_exit "Could not detect data volume. Please ensure you're running this in Recovery mode with a macOS installation present."
+		error_exit "Could not detect data volume. Ensure you're in Recovery mode with macOS installed."
+	fi
+
+	# Verify paths actually exist
+	if [ ! -d "/Volumes/$system_vol" ]; then
+		error_exit "System volume path does not exist: /Volumes/$system_vol"
+	fi
+
+	if [ ! -d "/Volumes/$data_vol" ]; then
+		error_exit "Data volume path does not exist: /Volumes/$data_vol"
 	fi
 
 	echo "$system_vol|$data_vol"
@@ -181,7 +192,7 @@ data_volume=$(echo "$volume_info" | cut -d'|' -f2)
 # Display header
 echo ""
 echo -e "${CYAN}╔═══════════════════════════════════════════════╗${NC}"
-echo -e "${CYAN}║  Bypass MDM By Assaf Dori (assafdori.com)   ║${NC}"
+echo -e "${CYAN}║  MDM Bypass Tool (Big Sur - Golden Gate)     ║${NC}"
 echo -e "${CYAN}╚═══════════════════════════════════════════════╝${NC}"
 echo ""
 success "System Volume: $system_volume"
