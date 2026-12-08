@@ -1,195 +1,76 @@
-# Bypass MDM for macOS 💻
+# MDM Bypass for macOS
+
+Bypass Mobile Device Management (MDM) enrollment in Recovery Mode. Works on Big Sur through Golden Gate.
 
 ![mdm-screen](https://raw.githubusercontent.com/TojoRakotoarimanana/bp-mdm/main/mdm-screen.png)
 
-A script to bypass Mobile Device Management (MDM) enrollment during macOS setup.
+## Features
 
-## 🚨 Update: December 08, 2026
+- Universal volume detection across macOS 11-15
+- Input validation for usernames and passwords
+- Automatic UID conflict resolution
+- Duplicate entry prevention in hosts file
+- Color-coded status messages
+- Comprehensive error handling
 
-**Version 2 Now Available!** Due to the high number of requests and repreated issues reported, I've released a new version of the script with significant improvements:
+## Prerequisites
 
-## ✨ Features
+- Erase the drive before starting (recommended)
+- Reinstall macOS from external drive (recommended)
+- Recovery Mode access
 
-- **🔍 Smart Volume Detection** - Automatically detects system and data volumes regardless of custom names
-- **✅ Input Validation** - Validates usernames and passwords to prevent common errors
-- **🛡️ Comprehensive Error Handling** - Clear error messages guide you through any issues
-- **🎯 UID Conflict Resolution** - Automatically finds available user IDs to avoid conflicts
-- **📊 Real-time Progress** - Color-coded status messages show exactly what's happening
-- **🔄 Duplicate Prevention** - Checks for existing entries to avoid duplicates
+## Usage
 
-## ⚠️ Prerequisites
+### Quick Start
 
-- **It is strongly recommended to erase the hard drive prior to starting**
-- **It is recommended to reinstall macOS using an external flash drive**
-- **English language recommended** (not required for v2, but recommended)
-
-## 📋 Installation & Usage
-
-### Step-by-Step Instructions
-
-Follow these steps to bypass MDM enrollment during a fresh macOS installation:
-
-> **Starting Point:** You've reached the MDM enrollment screen during macOS setup
-
-**1.** **Force Shutdown** - Long press the Power button to shut down your Mac
-
-**2.** **Boot into Recovery Mode:**
-
-- **Apple Silicon Mac**: Hold Power button until "Loading startup options" appears
-- **Intel-based Mac**: Hold <kbd>CMD</kbd> + <kbd>R</kbd> during boot
-
-**3.** **Connect to WiFi** to activate your Mac
-
-**4.** **Open Terminal** in Recovery Mode:
-
-- Click **Utilities** in the menu bar
-- Select **Terminal**
-
-**5.** **Run the bypass script** - Copy and paste this command into Terminal:
-
+1. Force shutdown your Mac
+2. Boot to Recovery Mode:
+   - **Apple Silicon**: Hold Power button until "Loading startup options"
+   - **Intel**: Hold `CMD + R` during boot
+3. Connect to WiFi
+4. Open Terminal (Utilities menu)
+5. Run:
 ```bash
-curl -L https://raw.githubusercontent.com/TojoRakotoarimanana/bp-mdm/main/bypass-mdm-v2.sh -o bypass-mdm.sh && chmod +x ./bypass-mdm.sh && ./bypass-mdm.sh
+curl -L https://raw.githubusercontent.com/TojoRakotoarimanana/bp-mdm/main/mdm-bypass.sh | bash
 ```
+6. Select option 1 and follow prompts
+7. Reboot when complete
 
-**6.** **Volume Detection** - The script will automatically detect your volumes:
+### User Setup
 
-- System Volume (e.g., "Macintosh HD", "MacOS", or your custom name)
-- Data Volume (e.g., "Data", "Macintosh HD - Data", or your custom name)
+Press Enter for defaults:
+- **Fullname**: Apple
+- **Username**: Apple  
+- **Password**: 1234
 
-**7.** **Select Option 1** - "Bypass MDM from Recovery"
+### After Reboot
 
-**8.** **Create Temporary User** - Configure the admin account (or press Enter for defaults):
+1. Login with temporary account (Apple / 1234)
+2. Skip all setup prompts
+3. Create your real admin account in Settings
+4. Delete the temporary Apple profile
+5. Done!
 
-- **Fullname**: Apple (default)
-- **Username**: Apple (default)
-- **Password**: 1234 (default)
+## Troubleshooting
 
-> 💡 **Tip:** The script validates your input and will prompt you to retry if there are issues
+**Volume detection fails**
+- Ensure you're in Recovery Mode (not normal boot)
+- Verify macOS is installed
+- Check drive visibility in Disk Utility
 
-**9.** **Wait for Completion** - You'll see progress messages:
+**Permission denied**
+- Run from Terminal in Recovery Mode (has elevated privileges)
+- Ensure script is executable: `chmod +x mdm-bypass.sh`
 
-- ✓ Validating system paths
-- ✓ Creating user account
-- ✓ Blocking MDM domains
-- ✓ Configuring MDM bypass settings
+**Invalid username/password**
+- Username: letters, numbers, underscore, hyphen only (start with letter/underscore)
+- Password: minimum 4 characters
+- Press Enter for defaults if unsure
 
-**10.** **Reboot** - When you see "MDM Bypass Completed Successfully", close Terminal and reboot
+## Disclaimer
 
----
+This tool bypasses local MDM configuration. Your device's serial number will still appear in organizational inventory. Use responsibly on personal devices only.
 
-### 🔄 Post-Installation Steps
+## License
 
-**11.** **Login** with the temporary account:
-
-- Username: `Apple` (or your custom username)
-- Password: `1234` (or your custom password)
-
-**12.** **Skip Setup** - Skip all prompts (Apple ID, Siri, Touch ID, Location Services)
-
-**13.** **Create Real Account:**
-
-- Navigate to **System Settings > Users and Groups**
-- Create your actual Admin account with your preferred credentials
-
-**14.** **Switch Accounts** - Log out and sign in to your new account
-
-**15.** **Setup Properly** - Now configure Apple ID, Siri, Touch ID, etc.
-
-**16.** **Clean Up** - Delete the temporary Apple profile:
-
-- Go to **System Settings > Users and Groups**
-- Select the Apple profile and click the minus (−) button
-
-**17.** **🎉 Done!** You're MDM free!
-
----
-
-## 🔧 Troubleshooting
-
-### Volume Detection Issues
-
-**Problem:** Script fails to detect volumes
-
-**Solutions:**
-
-- Ensure you're in Recovery Mode (not booted into macOS normally)
-- Verify macOS is installed on your drive
-- Check your drive is visible in Disk Utility
-- Try the original version (legacy, hardcoded volume names):
-
-```bash
-curl -L https://raw.githubusercontent.com/TojoRakotoarimanana/bp-mdm/main/bypass-mdm.sh -o bypass-mdm.sh && chmod +x ./bypass-mdm.sh && ./bypass-mdm.sh
-```
-
-### Permission Errors
-
-**Problem:** Permission denied errors
-
-**Solutions:**
-
-- Confirm you're running from Terminal in Recovery Mode
-- Recovery Mode automatically provides elevated privileges
-- Make sure the script is executable: `chmod +x bypass-mdm.sh`
-
-### Script Won't Execute
-
-**Problem:** Script doesn't run
-
-**Solutions:**
-
-```bash
-# Make sure it's executable
-chmod +x bypass-mdm.sh
-
-# Run it again
-./bypass-mdm.sh
-```
-
-### Invalid Username or Password
-
-**Problem:** Script rejects your username/password
-
-**Validation Rules:**
-
-- **Username:** Letters, numbers, underscore, hyphen only; must start with letter or underscore
-- **Password:** Minimum 4 characters
-- Press Enter to use defaults if unsure
-
----
-
-## 📦 Version Information
-
-| Version            | Description                                       | Status             |
-| ------------------ | ------------------------------------------------- | ------------------ |
-| `bypass-mdm-v2.sh` | Enhanced version with auto-detection & validation | ✅ **Recommended** |
-| `bypass-mdm.sh`    | Original version with hardcoded volume names      | ⚠️ Legacy          |
-
-### ❤️ Optional Contributions
-
-Many people have reached out asking how to say thank you for saving their Mac. **This is completely optional and not expected!** If you'd like to contribute, crypto donations are appreciated.
-
-People have forked this repository and put the script behind a pay-wall. I do not care at all. Once again, crypto contributions are not expected, but feel free if you want to.
-
-**Bitcoin (BTC):**
-
-```
-bc1qzguh4908r7wguz20ylzeggya9d38t6hega5ppf
-```
-
-**Monero (XMR):**
-
-```
-45RnFseY4gNZv58DvShz2KJEbx1EyaTtaMCDnU5th21KbRThWurjjK6iugEdq9wfc4Kbw3a7AAyqo6WnEmL1StAMJur8QJp
-```
-
-## ⚖️ Legal Disclaimer
-
-> **Important:** Although it's virtually impossible to detect that you've removed MDM (because it was never configured locally), be aware that your device's serial number will still appear in your organization's inventory system. This script prevents MDM from being configured locally, making the device unmanageable remotely.
->
-> **Use responsibly and at your own risk.** This tool is intended for personal devices and should not be used to circumvent legitimate organizational policies without proper authorization.
-
----
-
-## 📄 License
-
-This project is provided as-is for educational purposes. Use at your own discretion.
+Provided as-is for educational purposes.
