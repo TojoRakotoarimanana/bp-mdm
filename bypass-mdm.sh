@@ -11,32 +11,43 @@ NC='\033[0m'
 
 # Auto-detect volumes dynamically
 detect_volumes() {
-    # Find System volume mount point
-    SYSTEM_VOL=$(mount | grep -i "apfs.*system" | head -1 | awk '{print $3}')
-
-    # Fallback to common paths in Recovery mode
-    if [ -z "$SYSTEM_VOL" ]; then
-        # In Recovery mode, try common mount points
-        if [ -d "/Volumes/Macintosh HD" ]; then
-            SYSTEM_VOL="/Volumes/Macintosh HD"
-        elif [ -d "/Volumes/System" ]; then
-            SYSTEM_VOL="/Volumes/System"
-        elif [ -d "/System/Volumes/Data" ]; then
-            SYSTEM_VOL="/System/Volumes/Data"
-        elif [ -d "/Volumes/Data" ]; then
-            SYSTEM_VOL="/Volumes/Data"
-        else
-            SYSTEM_VOL="/"
+    # In Recovery mode, use diskutil to find mounted volumes
+    if [ -f /System/Library/CoreServices/Recovery.plist ]; then
+        # We're in Recovery mode
+        SYSTEM_VOL=$(diskutil list | grep -i "apfs" | grep -i "system" | awk '{print $(NF)}' | head -1)
+        if [ -z "$SYSTEM_VOL" ]; then
+            # Fallback to common Recovery mount points
+            if [ -f "/Volumes/Macintosh HD/etc/hosts" ]; then
+                SYSTEM_VOL="/Volumes/Macintosh HD"
+            elif [ -f "/Volumes/System/etc/hosts" ]; then
+                SYSTEM_VOL="/Volumes/System"
+            elif [ -f "/etc/hosts" ]; then
+                SYSTEM_VOL="/"
+            else
+                # Last resort - find first volume with etc/hosts
+                SYSTEM_VOL=$(find /Volumes -maxdepth 2 -name "hosts" -type f 2>/dev/null | head -1 | xargs dirname | xargs dirname)
+            fi
         fi
+    else
+        # Normal mode - use mount
+        SYSTEM_VOL=$(mount | grep -i "apfs.*system" | head -1 | awk '{print $3}')
+        if [ -z "$SYSTEM_VOL" ] && [ -d "/System/Volumes/Data" ]; then
+            SYSTEM_VOL="/System/Volumes/Data"
+        fi
+    fi
+
+    # Ensure SYSTEM_VOL is set
+    if [ -z "$SYSTEM_VOL" ]; then
+        SYSTEM_VOL="/"
     fi
 
     # Find Data volume mount point
     DATA_VOL=$(mount | grep -i "apfs.*data" | head -1 | awk '{print $3}')
     if [ -z "$DATA_VOL" ]; then
         # In Recovery, Data is usually on the main volume
-        if [ -d "/Volumes/Macintosh HD - Data" ]; then
+        if [ -f "/Volumes/Macintosh HD - Data/etc/hosts" ]; then
             DATA_VOL="/Volumes/Macintosh HD - Data"
-        elif [ -d "/Volumes/Data" ]; then
+        elif [ -f "/Volumes/Data/etc/hosts" ]; then
             DATA_VOL="/Volumes/Data"
         else
             DATA_VOL="$SYSTEM_VOL"
