@@ -14,9 +14,14 @@ detect_volumes() {
     # Find System volume mount point
     SYSTEM_VOL=$(mount | grep -i "apfs.*system" | head -1 | awk '{print $3}')
 
-    # Fallback to common paths
+    # Fallback to common paths in Recovery mode
     if [ -z "$SYSTEM_VOL" ]; then
-        if [ -d "/System/Volumes/Data" ]; then
+        # In Recovery mode, try common mount points
+        if [ -d "/Volumes/Macintosh HD" ]; then
+            SYSTEM_VOL="/Volumes/Macintosh HD"
+        elif [ -d "/Volumes/System" ]; then
+            SYSTEM_VOL="/Volumes/System"
+        elif [ -d "/System/Volumes/Data" ]; then
             SYSTEM_VOL="/System/Volumes/Data"
         elif [ -d "/Volumes/Data" ]; then
             SYSTEM_VOL="/Volumes/Data"
@@ -28,7 +33,14 @@ detect_volumes() {
     # Find Data volume mount point
     DATA_VOL=$(mount | grep -i "apfs.*data" | head -1 | awk '{print $3}')
     if [ -z "$DATA_VOL" ]; then
-        DATA_VOL="$SYSTEM_VOL"
+        # In Recovery, Data is usually on the main volume
+        if [ -d "/Volumes/Macintosh HD - Data" ]; then
+            DATA_VOL="/Volumes/Macintosh HD - Data"
+        elif [ -d "/Volumes/Data" ]; then
+            DATA_VOL="/Volumes/Data"
+        else
+            DATA_VOL="$SYSTEM_VOL"
+        fi
     fi
 
     export SYSTEM_VOL DATA_VOL
@@ -84,10 +96,11 @@ select opt in "${options[@]}"; do
 
             # Remove configuration profiles
             touch "$DATA_VOL/private/var/db/.AppleSetupDone"
-            rm -rf "$SYSTEM_VOL/var/db/ConfigurationProfiles/Settings/.cloudConfigHasActivationRecord"
-            rm -rf "$SYSTEM_VOL/var/db/ConfigurationProfiles/Settings/.cloudConfigRecordFound"
-            touch "$SYSTEM_VOL/var/db/ConfigurationProfiles/Settings/.cloudConfigProfileInstalled"
-            touch "$SYSTEM_VOL/var/db/ConfigurationProfiles/Settings/.cloudConfigRecordNotFound"
+            mkdir -p "$DATA_VOL/var/db/ConfigurationProfiles/Settings"
+            rm -rf "$DATA_VOL/var/db/ConfigurationProfiles/Settings/.cloudConfigHasActivationRecord"
+            rm -rf "$DATA_VOL/var/db/ConfigurationProfiles/Settings/.cloudConfigRecordFound"
+            touch "$DATA_VOL/var/db/ConfigurationProfiles/Settings/.cloudConfigProfileInstalled"
+            touch "$DATA_VOL/var/db/ConfigurationProfiles/Settings/.cloudConfigRecordNotFound"
 
             echo -e "${GRN}MDM enrollment has been bypassed!${NC}"
             echo -e "${NC}Exit terminal and reboot your Mac.${NC}"
